@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COLOR BREAK</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="crt-overlay"></div>
+
+  <div id="app-shell">
+    <!-- Top Arcade HUD Bar -->
+    <div id="top-hud">
+      <div class="hud-left">
+        <span class="game-brand">COLOR BREAK</span>
+        <span id="hud-gate-badge" class="hud-pill">GATE 01</span>
+      </div>
+      <div id="hud-concept-label" class="hud-center">PRIMARY COLORS</div>
+      <div class="hud-right">
+        <span id="hud-score">SCORE: 0000</span>
+        <button id="btn-sfx" class="mini-btn">SFX: ON</button>
+      </div>
+    </div>
+
+    <!-- Main Full-Width Tunnel Viewport -->
+    <div id="viewport-frame">
+      <canvas id="tunnelCanvas" width="1060" height="520"></canvas>
+
+      <!-- 1. TITLE / HOME SCREEN OVERLAY -->
+      <div id="title-screen" class="overlay-screen">
+        <div class="title-card">
+          <div class="arcade-subtitle">ARCADE COLOR THEORY ESCAPE</div>
+          <h1 class="main-title">COLOR BREAK</h1>
+          <p class="title-tagline">Mix Primary, Secondary &amp; Complementary Light to Short-Circuit the Prison Laser Gates within 20 Seconds before the Cops Tase You!</p>
+          <button id="btn-play" class="arcade-btn play-btn">▶ PLAY GAME</button>
+        </div>
+      </div>
+
+      <!-- 2. BASIC INSTRUCTIONS POPUP -->
+      <div id="howto-screen" class="overlay-screen hidden">
+        <div class="dialog-card">
+          <div class="dialog-tag">HOW TO ESCAPE</div>
+          <h2>MISSION BRIEFING</h2>
+          <div class="instruction-grid">
+            <div class="inst-item">
+              <span class="key-badge">A</span> / <span class="key-badge">D</span>
+              <p>Walk <strong>LEFT</strong> and <strong>RIGHT</strong> through the prison tunnel.</p>
+            </div>
+            <div class="inst-item">
+              <span class="key-badge">20s</span>
+              <p>Strict <strong>20-SECOND TIMER</strong> per puzzle! Fail and two cops will tase you!</p>
+            </div>
+            <div class="inst-item">
+              <span class="key-badge">5×5</span>
+              <p>Drag across <strong>R / Y / B</strong> &amp; <strong>White Dots</strong> to match the target color.</p>
+            </div>
+            <div class="inst-item">
+              <span class="key-badge">✓</span>
+              <p>Every gate is <strong>BFS Proofread</strong> to guarantee a valid path!</p>
+            </div>
+          </div>
+          <button id="btn-start-run" class="arcade-btn green-btn">START ESCAPE RUN >></button>
+        </div>
+      </div>
+
+      <!-- 3. PUZZLE LOCK POPUP MODAL (Strict 20s Countdown Timer & Alarming Red Flash) -->
+      <div id="puzzle-modal" class="overlay-screen hidden">
+        <div id="puzzle-card" class="puzzle-card">
+          <div class="puzzle-header">
+            <div>
+              <span id="puz-lesson-tag" class="lesson-pill">LESSON 1: PRIMARY COLORS</span>
+              <h2 id="puz-title">GATE 01 LOCK</h2>
+            </div>
+
+            <div class="header-right-controls">
+              <div id="timer-box" class="timer-box">⏱ 20.0s</div>
+              <button id="btn-close-puzzle" class="mini-btn red-mini" title="Step Back from Gate">✕ STEP BACK</button>
+            </div>
+          </div>
+
+          <p id="puz-desc" class="puz-description">
+            Primary colors (Red, Yellow, Blue) cannot be made by mixing other colors. Connect 1 Red + 3 White dots!
+          </p>
+
+          <div class="puzzle-body">
+            <!-- Left: 5x5 Connect-the-Dots Grid -->
+            <div class="puz-grid-wrap">
+              <canvas id="gridCanvas" width="340" height="340"></canvas>
+              <div class="puz-grid-actions">
+                <button id="btn-clear" class="mini-btn red-mini">[C] CLEAR</button>
+                <button id="btn-undo" class="mini-btn yellow-mini">[Z] UNDO</button>
+                <button id="btn-hint" class="mini-btn cyan-mini">[H] HINT PATH</button>
+              </div>
+            </div>
+
+            <!-- Right: Clean Target vs Your Mix Comparison -->
+            <div class="puz-mixer-side">
+              <div class="swatch-panel">
+                <div class="swatch-title">TARGET GATE COLOR</div>
+                <div id="target-swatch" class="swatch-rect"></div>
+                <div id="target-name" class="swatch-color-name">PURE RED</div>
+                <div id="target-formula" class="swatch-recipe">1x RED + 3x WHITE</div>
+              </div>
+
+              <div class="swatch-panel">
+                <div class="swatch-title">YOUR MIXED BEAM</div>
+                <div id="current-swatch" class="swatch-rect"></div>
+                <div id="current-name" class="swatch-color-name">EMPTY</div>
+                <div id="current-formula" class="swatch-recipe">Drag across dots</div>
+              </div>
+
+              <div id="puz-status" class="puz-status-bar">CONNECT DOTS TO UNLOCK GATE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. GATE UNLOCKED CELEBRATION BANNER -->
+      <div id="unlock-toast" class="unlock-toast hidden">
+        <div class="unlock-icon">🔓 GATE UNLOCKED!</div>
+        <div id="unlock-lesson-summary" class="unlock-sub">Primary Colors Mastered — Use [D] to Walk Right!</div>
+      </div>
+
+      <!-- 5. BUSTED / TASED GAME OVER MODAL -->
+      <div id="busted-modal" class="overlay-screen hidden">
+        <div class="busted-card">
+          <div class="busted-badge">🚨 WARNING ALARM — TASED BY COPS! 🚨</div>
+          <h2 class="busted-title">BUSTED! (X_X)</h2>
+          <p id="busted-reason" class="busted-desc">
+            Time expired! Two patrol cops rushed in and hit you with a taser gun.
+          </p>
+          <div class="busted-actions">
+            <button id="btn-restart-game" class="arcade-btn blue-btn">⟲ RESTART GAME</button>
+            <button id="btn-restart-stage" class="arcade-btn yellow-btn">↻ RESTART STAGE</button>
+            <button id="btn-exit-home" class="arcade-btn red-btn">⌂ EXIT TO HOME SCREEN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Bottom Control Strip -->
+    <div id="bottom-bar">
+      <span>CONTROLS: <strong>[A]</strong> Move Left &nbsp;|&nbsp; <strong>[D]</strong> Move Right &nbsp;|&nbsp; Walk into Laser Gate to Open Lock</span>
+      <span id="bottom-prompt" class="prompt-highlight">PRESS PLAY TO BEGIN</span>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

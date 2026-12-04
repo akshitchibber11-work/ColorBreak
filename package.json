@@ -1,0 +1,28 @@
+{
+  "name": "color-break",
+  "version": "4.0.0",
+  "description": "Color Break - Retro Pac-Man Style 2D Color Theory Escape Game",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-win": "electron-builder --win portable"
+  },
+  "author": "Color Theory Educator",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.colortheory.colorbreak",
+    "productName": "Color Break",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}
